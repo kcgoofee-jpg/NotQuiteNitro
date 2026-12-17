@@ -47,6 +47,7 @@
   - 消息上的“添加反应”弹窗保持 Discord 原生行为
 - **Popup 与调试日志**
   - 一键恢复默认设置
+  - 实时链接预览：直接显示当前 BiggerEmoji / UsePng / Auto GIF / GIF Size 设置会生成的实际静态/GIF 链接；无关选项（GIF Size、Suppress Embed）会自动置灰禁用
   - 在本地 `chrome.storage.local` 中保留最近 80 条低频事件
   - 日志按类型着色并支持筛选（插入/下载、复制、错误、其他），可查看、复制、清空
   - 内置更新检查：对比 GitHub 最新 Release，有新版本时在 Popup 顶部显示更新横幅；右上角 GitHub 图标可一键打开仓库

@@ -47,6 +47,7 @@ This is an enhanced rewrite of [suhasdissa/NotQuiteNitro](https://github.com/suh
   - The message "add reaction" popover keeps Discord's native behaviour.
 - **Popup & Debug Log**
   - Reset all settings to defaults with one button.
+  - Live URL preview shows the exact static/GIF link that the current BiggerEmoji / UsePng / Auto GIF / GIF Size settings will generate; dependent options (GIF Size, Suppress Embed) are disabled when irrelevant.
   - Local ring buffer (last 80 low-frequency events) stored in `chrome.storage.local`.
   - Logs are colour-coded and filterable (insert/download, copy, error, other); view, copy, or clear them from the popup.
   - Built-in update check against the latest GitHub release; shows an update banner when a newer version exists, and a one-click GitHub icon opens the repository.

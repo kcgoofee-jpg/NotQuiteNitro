@@ -15,7 +15,7 @@
     body {
         width: 320px;
         margin: 0;
-        padding: 16px;
+        padding: 12px 14px;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
         background: #1e1f22;
         color: #f2f3f5;
@@ -24,18 +24,18 @@
     header {
         display: flex;
         align-items: center;
-        gap: 10px;
-        margin-bottom: 14px;
+        gap: 9px;
+        margin-bottom: 10px;
     }
 
     .logo {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
         display: grid;
         place-items: center;
         background: linear-gradient(135deg, #eb459e, #5865f2);
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 800;
         color: #fff;
         flex-shrink: 0;
@@ -43,15 +43,16 @@
 
     .title {
         margin: 0;
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 700;
         letter-spacing: 0.2px;
     }
 
     .subtitle {
-        margin: 2px 0 0;
-        font-size: 11px;
+        margin: 1px 0 0;
+        font-size: 10.5px;
         color: #949ba4;
+        white-space: nowrap;
     }
 
     .subtitle #version,
@@ -65,9 +66,9 @@
 
     .github-btn {
         margin-left: auto;
-        width: 30px;
-        height: 30px;
-        border-radius: 9px;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
         display: grid;
         place-items: center;
         color: #949ba4;
@@ -93,14 +94,14 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        margin-bottom: 12px;
-        padding: 9px 11px;
-        border-radius: 10px;
+        margin-bottom: 8px;
+        padding: 7px 10px;
+        border-radius: 9px;
         background: rgba(88, 101, 242, 0.18);
         border: 1px solid rgba(88, 101, 242, 0.55);
         color: #c7ccff;
         text-decoration: none;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
     }
 
@@ -128,7 +129,7 @@
     .options {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 5px;
     }
 
     .option {
@@ -136,13 +137,13 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        padding: 11px 12px;
-        border-radius: 10px;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 9px;
         background: #2b2d31;
         border: 1px solid #3a3d44;
         cursor: pointer;
-        transition: border-color 0.15s ease, background 0.15s ease;
+        transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
     .option:hover {
@@ -152,6 +153,11 @@
 
     .option.select-option {
         cursor: default;
+    }
+
+    .option.disabled {
+        opacity: 0.42;
+        pointer-events: none;
     }
 
     .option input[type="checkbox"] {
@@ -164,31 +170,32 @@
     .option .text {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 1px;
         min-width: 0;
     }
 
     .option .name {
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
         color: #f2f3f5;
+        line-height: 1.3;
     }
 
     .option .desc {
-        font-size: 11px;
-        line-height: 1.45;
+        font-size: 10px;
+        line-height: 1.35;
         color: #949ba4;
     }
 
     .option select,
     .log-actions select {
-        border-radius: 8px;
+        border-radius: 7px;
         border: 1px solid #3a3d44;
         background: #1e1f22;
         color: #f2f3f5;
         font: inherit;
-        font-size: 12px;
-        padding: 5px 7px;
+        font-size: 11px;
+        padding: 4px 6px;
         cursor: pointer;
         flex-shrink: 0;
     }
@@ -203,8 +210,8 @@
 
     .switch {
         position: relative;
-        width: 38px;
-        height: 22px;
+        width: 34px;
+        height: 20px;
         border-radius: 999px;
         background: #4e5058;
         flex-shrink: 0;
@@ -216,8 +223,8 @@
         position: absolute;
         top: 3px;
         left: 3px;
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
         background: #fff;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
@@ -229,7 +236,7 @@
     }
 
     .option input:checked + .switch::after {
-        transform: translateX(16px);
+        transform: translateX(14px);
     }
 
     .option input:focus-visible + .switch {
@@ -237,22 +244,73 @@
         outline-offset: 2px;
     }
 
+    .preview {
+        margin-top: 7px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: #111214;
+        border: 1px solid #2b2d31;
+        font: 9.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #9ba0a8;
+    }
+
+    .preview-row {
+        display: flex;
+        gap: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .preview-row .tag {
+        color: #6d7178;
+        flex-shrink: 0;
+    }
+
+    .preview-row code {
+        color: #b5bac1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .preview-row code.gif {
+        color: #eb9fca;
+    }
+
     .reset-row {
         display: flex;
-        justify-content: flex-end;
-        margin-top: 10px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 7px;
+    }
+
+    .hints {
+        font-size: 9.5px;
+        color: #6d7178;
+        line-height: 1.4;
+    }
+
+    .hints kbd {
+        display: inline-block;
+        padding: 0 3px;
+        border-radius: 3px;
+        background: #2b2d31;
+        border: 1px solid #3a3d44;
+        color: #b5bac1;
+        font: 9px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     .mini-btn,
     .log-actions button {
-        padding: 5px 9px;
-        border-radius: 7px;
+        padding: 4px 8px;
+        border-radius: 6px;
         border: 1px solid #3a3d44;
         background: #2b2d31;
         color: #f2f3f5;
         font: inherit;
-        font-size: 11px;
+        font-size: 10.5px;
         cursor: pointer;
+        flex-shrink: 0;
     }
 
     .mini-btn:hover,
@@ -262,8 +320,8 @@
     }
 
     .logs {
-        margin-top: 14px;
-        padding-top: 12px;
+        margin-top: 7px;
+        padding-top: 7px;
         border-top: 1px solid #35373d;
         font-size: 11px;
         color: #b5bac1;
@@ -272,31 +330,32 @@
     .logs summary {
         cursor: pointer;
         font-weight: 600;
-        color: #f2f3f5;
+        font-size: 11px;
+        color: #b5bac1;
         user-select: none;
     }
 
     .log-actions {
         display: flex;
         align-items: center;
-        gap: 6px;
-        margin: 10px 0 8px;
+        gap: 5px;
+        margin: 7px 0 6px;
     }
 
     .log-actions select {
-        font-size: 11px;
-        padding: 4px 5px;
+        font-size: 10.5px;
+        padding: 3px 4px;
     }
 
     .log-view {
-        max-height: 180px;
+        max-height: 160px;
         overflow: auto;
-        padding: 8px;
-        border-radius: 8px;
+        padding: 7px;
+        border-radius: 7px;
         background: #111214;
         border: 1px solid #2b2d31;
         color: #b5bac1;
-        font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font: 9.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         word-break: break-all;
     }
 
@@ -319,7 +378,7 @@
             <p class="subtitle">Nitro 表情增强 <span id="version"></span><span id="updateStatus"></span></p>
         </div>
         <a class="github-btn" id="githubLink" href="https://github.com/kcgoofee-jpg/NotQuiteNitro" target="_blank" rel="noopener noreferrer" title="打开 GitHub 仓库" aria-label="GitHub">
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         </a>
     </header>
 
@@ -330,37 +389,37 @@
     </a>
 
     <div class="options">
-        <label class="option" for="bigemoji">
+        <label class="option" for="bigemoji" title="使用 48c 尺寸链接">
             <span class="text">
                 <span class="name">BiggerEmoji</span>
-                <span class="desc">使用 48c 尺寸，表情更像贴纸一样大</span>
+                <span class="desc">链接使用 48c 尺寸，表情更大</span>
             </span>
             <input type="checkbox" id="bigemoji">
             <span class="switch" aria-hidden="true"></span>
         </label>
 
-        <label class="option" for="usepng">
+        <label class="option" for="usepng" title="链接优先使用 png 而不是 webp">
             <span class="text">
                 <span class="name">Use PNG instead of WEBP</span>
-                <span class="desc">画质更高，加载稍慢</span>
+                <span class="desc">静态表情链接优先用 .png</span>
             </span>
             <input type="checkbox" id="usepng">
             <span class="switch" aria-hidden="true"></span>
         </label>
 
-        <label class="option" for="autogif">
+        <label class="option" for="autogif" title="锁定动图表情自动转成 GIF 链接并播放">
             <span class="text">
                 <span class="name">Auto GIF</span>
-                <span class="desc">复制 Nitro 动图表情时自动转为 GIF 链接并播放</span>
+                <span class="desc">锁定动图用 GIF 链接并播放</span>
             </span>
-            <input type="checkbox" id="autogif">
+            <input type="checkbox" id="autogif" checked>
             <span class="switch" aria-hidden="true"></span>
         </label>
 
-        <label class="option select-option" for="gifsize">
+        <label class="option select-option" for="gifsize" id="gifsizeOption" title="GIF 链接的 size 参数（需开启 Auto GIF）">
             <span class="text">
                 <span class="name">GIF Size</span>
-                <span class="desc">GIF 链接使用的 size</span>
+                <span class="desc">GIF 链接的 size 参数</span>
             </span>
             <select id="gifsize">
                 <option value="auto">跟随 BiggerEmoji</option>
@@ -371,36 +430,42 @@
             </select>
         </label>
 
-        <label class="option" for="insertcomposer">
+        <label class="option" for="insertcomposer" title="点击表情直接把链接插入输入框，菜单保持打开">
             <span class="text">
                 <span class="name">Auto Insert</span>
-                <span class="desc">点击表情直接把链接插入聊天输入框（动图自动用 GIF 链接），而非复制后再手动粘贴；点击后菜单保持打开，方便连续多选</span>
+                <span class="desc">点击直接插入链接，菜单保持打开</span>
             </span>
-            <input type="checkbox" id="insertcomposer">
+            <input type="checkbox" id="insertcomposer" checked>
             <span class="switch" aria-hidden="true"></span>
         </label>
 
-        <label class="option" for="suppressembed">
+        <label class="option" for="suppressembed" id="suppressembedOption" title="插入的链接用 &lt;...&gt; 包裹，避免生成大图预览（需开启 Auto Insert）">
             <span class="text">
                 <span class="name">Suppress Embed</span>
-                <span class="desc">Auto Insert 时用 &lt;链接&gt; 包裹，避免 Discord 生成大图预览</span>
+                <span class="desc">用 &lt;链接&gt; 包裹，避免大图预览</span>
             </span>
             <input type="checkbox" id="suppressembed">
             <span class="switch" aria-hidden="true"></span>
         </label>
 
-        <label class="option" for="debuglog">
+        <label class="option" for="debuglog" title="在本地记录低频操作日志">
             <span class="text">
                 <span class="name">Debug Log</span>
-                <span class="desc">在本地记录初始化、点击、插入/复制与报错，保留最近 80 条</span>
+                <span class="desc">本地记录最近 80 条操作日志</span>
             </span>
-            <input type="checkbox" id="debuglog">
+            <input type="checkbox" id="debuglog" checked>
             <span class="switch" aria-hidden="true"></span>
         </label>
     </div>
 
+    <div class="preview" title="根据当前设置生成的链接示例">
+        <div class="preview-row"><span class="tag">静态</span><code id="previewStatic"></code></div>
+        <div class="preview-row"><span class="tag">GIF</span><code id="previewGif" class="gif"></code></div>
+    </div>
+
     <div class="reset-row">
-        <button type="button" class="mini-btn" id="resetDefaults">恢复默认设置</button>
+        <div class="hints"><kbd>Alt</kbd> 反向 · <kbd>Shift</kbd> Markdown · <kbd>⌘/Ctrl</kbd> 下载</div>
+        <button type="button" class="mini-btn" id="resetDefaults">恢复默认</button>
     </div>
 
     <details class="logs" id="logsPanel">

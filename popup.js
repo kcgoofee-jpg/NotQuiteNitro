@@ -179,6 +179,44 @@
         if (gifSizeSelect) gifSizeSelect.value = DEFAULTS.GifSize;
     }
 
+    function syncPreviewAndDependencies() {
+        const bigInput = document.getElementById('bigemoji');
+        const pngInput = document.getElementById('usepng');
+        const autoGifInput = document.getElementById('autogif');
+        const insertInput = document.getElementById('insertcomposer');
+        const suppressInput = document.getElementById('suppressembed');
+        const gifSizeSelect = document.getElementById('gifsize');
+        if (!bigInput || !pngInput || !autoGifInput || !insertInput) return;
+
+        const suppressOption = document.getElementById('suppressembedOption');
+        const gifSizeOption = document.getElementById('gifsizeOption');
+
+        if (suppressInput && suppressOption) {
+            const off = !insertInput.checked;
+            suppressInput.disabled = off;
+            suppressOption.classList.toggle('disabled', off);
+        }
+        if (gifSizeSelect && gifSizeOption) {
+            const off = !autoGifInput.checked;
+            gifSizeSelect.disabled = off;
+            gifSizeOption.classList.toggle('disabled', off);
+        }
+
+        const size = bigInput.checked ? '48c' : '48';
+        const staticEl = document.getElementById('previewStatic');
+        const gifEl = document.getElementById('previewGif');
+        if (staticEl) staticEl.textContent = `emoji.${pngInput.checked ? 'png' : 'webp'}?size=${size}`;
+        if (gifEl) {
+            if (!autoGifInput.checked) {
+                gifEl.textContent = '—（Auto GIF 关闭）';
+            } else {
+                const selected = gifSizeSelect ? gifSizeSelect.value : 'auto';
+                const gifSize = selected === 'auto' ? size : selected;
+                gifEl.textContent = `emoji.gif?size=${gifSize}&animated=true`;
+            }
+        }
+    }
+
     function init() {
         const inputs = fields
             .map((field) => ({ ...field, input: document.getElementById(field.id) }))
@@ -194,8 +232,13 @@
                     const size = result.GifSize === undefined ? 'auto' : String(result.GifSize);
                     gifSizeSelect.value = GIF_SIZES.has(size) ? size : 'auto';
                 }
-            }).catch(() => {});
-        } catch (_) {}
+                syncPreviewAndDependencies();
+            }).catch(() => {
+                syncPreviewAndDependencies();
+            });
+        } catch (_) {
+            syncPreviewAndDependencies();
+        }
 
         try {
             const v = document.getElementById('version');
@@ -206,6 +249,7 @@
 
         for (const { key, input } of inputs) {
             input.addEventListener('change', () => {
+                syncPreviewAndDependencies();
                 chrome.storage.local.set({ [key]: input.checked }).catch(() => {});
             });
         }
@@ -213,6 +257,7 @@
         if (gifSizeSelect) {
             gifSizeSelect.addEventListener('change', () => {
                 const value = GIF_SIZES.has(gifSizeSelect.value) ? gifSizeSelect.value : 'auto';
+                syncPreviewAndDependencies();
                 chrome.storage.local.set({ GifSize: value }).catch(() => {});
             });
         }
@@ -221,6 +266,7 @@
         if (resetButton) {
             resetButton.addEventListener('click', () => {
                 applyDefaultsToInputs(inputs, gifSizeSelect);
+                syncPreviewAndDependencies();
                 chrome.storage.local.set({ ...DEFAULTS }).then(() => {
                     const label = resetButton.textContent;
                     resetButton.textContent = '已恢复默认';
