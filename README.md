@@ -2,6 +2,17 @@
 
 English | [简体中文](README.zh-CN.md)
 
+## Install (unpacked)
+
+1. Open `chrome://extensions`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select this folder (the one containing `manifest.json`).
+4. Refresh Discord.
+
+<p align="center">
+  <img src="docs/screenshot.png" width="320" alt="Not Quite Nitro popup UI">
+</p>
+
 Chrome / Edge (Manifest V3) extension that makes Discord Nitro-locked emojis and stickers usable without Nitro.
 
 This is an enhanced rewrite of [suhasdissa/NotQuiteNitro](https://github.com/suhasdissa/NotQuiteNitro), rebuilt in plain JavaScript (no jQuery, no polling timers) with additional features for Chrome 120+.
@@ -31,13 +42,6 @@ This is an enhanced rewrite of [suhasdissa/NotQuiteNitro](https://github.com/suh
   - Local ring buffer (last 80 low-frequency events) stored in `chrome.storage.local`.
   - View, copy, or clear logs from the popup to diagnose issues.
 
-## Install (unpacked)
-
-1. Open `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Click **Load unpacked** and select this folder (the one containing `manifest.json`).
-4. Refresh Discord.
-
 ## Settings (popup)
 
 | Setting | Default | Description |
@@ -62,6 +66,7 @@ The popup subtitle and the `Debug Log` `init` entry show the currently running v
 - `script.js` — content script (DOM styling, clipboard, auto-insert, logging)
 - `popup.html` / `popup.js` — settings and debug log UI
 - `images/16.png`, `32.png`, `48.png`, `128.png` — extension icon
+- `docs/screenshot.png` — popup UI screenshot
 
 ## Credits
 

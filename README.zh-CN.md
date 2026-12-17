@@ -2,6 +2,17 @@
 
 [English](README.md) | 简体中文
 
+## 安装（未打包扩展）
+
+1. 打开 `chrome://extensions`
+2. 开启右上角 **开发者模式**
+3. 点击 **加载已解压的扩展程序**，选择本仓库目录（包含 `manifest.json` 的文件夹）
+4. 刷新 Discord 页面
+
+<p align="center">
+  <img src="docs/screenshot.png" width="320" alt="Not Quite Nitro Popup 界面截图">
+</p>
+
 一个 Chrome / Edge（Manifest V3）扩展，让你在没有 Discord Nitro 的情况下使用 Nitro 限定的表情和贴纸。
 
 本项目基于 [suhasdissa/NotQuiteNitro](https://github.com/suhasdissa/NotQuiteNitro) 重写与增强：移除 jQuery 和轮询定时器，使用原生 JavaScript 实现，并适配 Chrome 120+。
@@ -31,13 +42,6 @@
   - 在本地 `chrome.storage.local` 中保留最近 80 条低频事件
   - 可在 Popup 中查看、复制、清空日志，便于排查问题
 
-## 安装（未打包扩展）
-
-1. 打开 `chrome://extensions`
-2. 开启右上角 **开发者模式**
-3. 点击 **加载已解压的扩展程序**，选择本仓库目录（包含 `manifest.json` 的文件夹）
-4. 刷新 Discord 页面
-
 ## 设置说明（Popup）
 
 | 设置项 | 默认值 | 说明 |
@@ -62,6 +66,7 @@ Popup 标题下方以及 `Debug Log` 的 `init` 日志会显示当前运行的�
 - `script.js` — 内容脚本（DOM 样式、剪贴板、自动插入、日志）
 - `popup.html` / `popup.js` — 设置与调试日志界面
 - `images/16.png`、`32.png`、`48.png`、`128.png` — 扩展图标
+- `docs/screenshot.png` — Popup 界面截图
 
 ## 致谢
 
