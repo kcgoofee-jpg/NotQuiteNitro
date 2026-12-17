@@ -14,6 +14,10 @@
     const DEFAULT_ON = new Set(['AutoGif', 'InsertToComposer', 'DebugLog']);
     const GIF_SIZES = new Set(['auto', '32', '48', '64', '128']);
     const LOG_KEY = 'nqnLogs';
+    const UPDATE_CACHE_KEY = 'nqnUpdateCache';
+    const UPDATE_API = 'https://api.github.com/repos/kcgoofee-jpg/NotQuiteNitro/releases/latest';
+    const RELEASES_URL = 'https://github.com/kcgoofee-jpg/NotQuiteNitro/releases/latest';
+    const UPDATE_TTL = 6 * 60 * 60 * 1000;
 
     const fields = [
         { id: 'bigemoji', key: 'BiggerEmoji' },
@@ -26,6 +30,83 @@
 
     let allLogs = [];
     let currentLogText = '暂无日志';
+
+    function parseVersion(value) {
+        return String(value || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).slice(0, 3).map((n) => Number(n) || 0);
+    }
+
+    function isNewerVersion(latest, current) {
+        const a = parseVersion(latest);
+        const b = parseVersion(current);
+        if (a.length === 0) return false;
+        for (let i = 0; i < 3; i++) {
+            const x = a[i] || 0;
+            const y = b[i] || 0;
+            if (x !== y) return x > y;
+        }
+        return false;
+    }
+
+    function setUpdateStatus(text, isNew) {
+        const el = document.getElementById('updateStatus');
+        if (!el) return;
+        el.textContent = text || '';
+        el.classList.toggle('new', !!isNew);
+    }
+
+    function showUpdateBanner(latest, url) {
+        const banner = document.getElementById('updateBanner');
+        const label = document.getElementById('updateText');
+        if (!banner || !label) return;
+        label.textContent = `发现新版本 v${latest} · 前往更新`;
+        banner.href = url || RELEASES_URL;
+        banner.hidden = false;
+        setUpdateStatus(' · 有新版本', true);
+    }
+
+    function handleUpdateInfo(info, current) {
+        if (!info || !info.latest) return;
+        if (isNewerVersion(info.latest, current)) {
+            showUpdateBanner(info.latest, info.url);
+        } else {
+            setUpdateStatus(' · 已是最新', false);
+        }
+    }
+
+    function checkForUpdates(current) {
+        let cachePromise;
+        try {
+            cachePromise = chrome.storage.local.get({ [UPDATE_CACHE_KEY]: null }).then((res) => res[UPDATE_CACHE_KEY] || null);
+        } catch (_) {
+            return;
+        }
+        cachePromise.then((cache) => {
+            const fresh = cache && typeof cache === 'object' && (Date.now() - (Number(cache.checkedAt) || 0)) < UPDATE_TTL;
+            if (fresh) {
+                handleUpdateInfo(cache, current);
+                return;
+            }
+            return fetch(UPDATE_API, {
+                cache: 'no-store',
+                headers: { Accept: 'application/vnd.github+json' },
+            }).then((response) => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            }).then((data) => {
+                const latest = String(data.tag_name || '').replace(/^v/i, '');
+                if (!latest) return;
+                const info = {
+                    latest,
+                    url: data.html_url || RELEASES_URL,
+                    checkedAt: Date.now(),
+                };
+                try {
+                    chrome.storage.local.set({ [UPDATE_CACHE_KEY]: info }).catch(() => {});
+                } catch (_) {}
+                handleUpdateInfo(info, current);
+            });
+        }).catch(() => {});
+    }
 
     function logCategory(entry) {
         if (!entry || typeof entry !== 'object') return 'other';
@@ -118,7 +199,9 @@
 
         try {
             const v = document.getElementById('version');
-            if (v) v.textContent = `v${chrome.runtime.getManifest().version}`;
+            const current = chrome.runtime.getManifest().version;
+            if (v) v.textContent = `v${current}`;
+            checkForUpdates(current);
         } catch (_) {}
 
         for (const { key, input } of inputs) {

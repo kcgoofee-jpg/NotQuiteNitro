@@ -54,8 +54,75 @@
         color: #949ba4;
     }
 
-    .subtitle #version {
+    .subtitle #version,
+    .subtitle #updateStatus {
         color: #6d7178;
+    }
+
+    .subtitle #updateStatus.new {
+        color: #eb459e;
+    }
+
+    .github-btn {
+        margin-left: auto;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        color: #949ba4;
+        background: #2b2d31;
+        border: 1px solid #3a3d44;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .github-btn:hover {
+        color: #fff;
+        background: #313338;
+        border-color: #4b4f58;
+    }
+
+    .github-btn:focus-visible {
+        outline: 2px solid #eb459e;
+        outline-offset: 2px;
+    }
+
+    .update-banner {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: rgba(88, 101, 242, 0.18);
+        border: 1px solid rgba(88, 101, 242, 0.55);
+        color: #c7ccff;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .update-banner[hidden] {
+        display: none;
+    }
+
+    .update-banner:hover {
+        background: rgba(88, 101, 242, 0.28);
+    }
+
+    .update-banner .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #eb459e;
+        box-shadow: 0 0 0 3px rgba(235, 69, 158, 0.2);
+        flex-shrink: 0;
+    }
+
+    .update-banner .arrow {
+        margin-left: auto;
     }
 
     .options {
@@ -194,20 +261,6 @@
         border-color: #4b4f58;
     }
 
-    .note {
-        margin: 14px 0 0;
-        padding-top: 12px;
-        border-top: 1px solid #35373d;
-        font-size: 11px;
-        line-height: 1.55;
-        color: #80848e;
-    }
-
-    .note strong {
-        color: #b5bac1;
-        font-weight: 600;
-    }
-
     .logs {
         margin-top: 14px;
         padding-top: 12px;
@@ -263,9 +316,18 @@
         <div class="logo" aria-hidden="true">N</div>
         <div>
             <h1 class="title">Not Quite Nitro</h1>
-            <p class="subtitle">Nitro 表情增强 · 纯 DOM 本地运行 <span id="version"></span></p>
+            <p class="subtitle">Nitro 表情增强 <span id="version"></span><span id="updateStatus"></span></p>
         </div>
+        <a class="github-btn" id="githubLink" href="https://github.com/kcgoofee-jpg/NotQuiteNitro" target="_blank" rel="noopener noreferrer" title="打开 GitHub 仓库" aria-label="GitHub">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
     </header>
+
+    <a class="update-banner" id="updateBanner" hidden target="_blank" rel="noopener noreferrer" href="https://github.com/kcgoofee-jpg/NotQuiteNitro/releases/latest">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="updateText">发现新版本</span>
+        <span class="arrow" aria-hidden="true">→</span>
+    </a>
 
     <div class="options">
         <label class="option" for="bigemoji">
@@ -298,7 +360,7 @@
         <label class="option select-option" for="gifsize">
             <span class="text">
                 <span class="name">GIF Size</span>
-                <span class="desc">GIF 链接使用的 size 参数</span>
+                <span class="desc">GIF 链接使用的 size</span>
             </span>
             <select id="gifsize">
                 <option value="auto">跟随 BiggerEmoji</option>
@@ -357,10 +419,6 @@
         </div>
         <div id="logView" class="log-view">加载中…</div>
     </details>
-
-    <p class="note">
-        设置会即时同步到 Discord。Auto Insert 开启时，点击自定义表情会把原本要复制的链接直接插入输入框；关闭时复制到剪贴板。按住 <strong>Alt</strong> 点击可临时反向（插入↔复制），<strong>Shift</strong> 点击复制 Discord Markdown，<strong>⌘/Ctrl</strong> 点击下载表情文件。扩展仅操作页面 DOM 与剪贴板，<strong>不调用 Discord API、不使用 token、不自动发送消息</strong>。修改扩展文件后，必须先在 <strong>chrome://extensions 点本扩展的“重新加载”</strong>，再刷新 Discord。可在调试日志中查看 <strong>init version</strong> 确认当前运行版本。
-    </p>
 
     <script src="popup.js"></script>
 </body>

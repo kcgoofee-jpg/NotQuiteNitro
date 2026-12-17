@@ -49,7 +49,8 @@ This is an enhanced rewrite of [suhasdissa/NotQuiteNitro](https://github.com/suh
   - Reset all settings to defaults with one button.
   - Local ring buffer (last 80 low-frequency events) stored in `chrome.storage.local`.
   - Logs are colour-coded and filterable (insert/download, copy, error, other); view, copy, or clear them from the popup.
-  - Popup subtitle shows the running version.
+  - Built-in update check against the latest GitHub release; shows an update banner when a newer version exists, and a one-click GitHub icon opens the repository.
+  - Popup subtitle shows the running version and update status.
 
 ## Settings (popup)
 

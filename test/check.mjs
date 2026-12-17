@@ -33,6 +33,8 @@ assert(script.includes("addEventListener('click', handleClick, true)"), 'uses si
 assert(!script.includes('MutationObserver') && !script.includes('setInterval'), 'no MutationObserver/setInterval polling');
 const popup = read('popup.html');
 assert(popup.includes('id="gifsize"') && popup.includes('id="suppressembed"') && popup.includes('id="resetDefaults"') && popup.includes('id="logFilter"'), 'popup includes new controls');
+assert(popup.includes('id="updateBanner"') && popup.includes('id="githubLink"'), 'popup includes update banner and GitHub button');
+assert(!popup.includes('class="note"'), 'popup has no bottom disclaimer block');
 const scriptCode = script.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 assert(!scriptCode.includes('categorySectionNitroDivider_'), 'does not hide category sections via broad CSS');
 
