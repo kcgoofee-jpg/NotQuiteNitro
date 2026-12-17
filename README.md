@@ -1,5 +1,7 @@
 # Not Quite Nitro (Enhanced Chrome Extension)
 
+English | [简体中文](README.zh-CN.md)
+
 Chrome / Edge (Manifest V3) extension that makes Discord Nitro-locked emojis and stickers usable without Nitro.
 
 This is an enhanced rewrite of [suhasdissa/NotQuiteNitro](https://github.com/suhasdissa/NotQuiteNitro), rebuilt in plain JavaScript (no jQuery, no polling timers) with additional features for Chrome 120+.
