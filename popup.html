@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Not Quite Nitro</title>
+<style>
+    :root {
+        color-scheme: dark;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        width: 320px;
+        margin: 0;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: #1e1f22;
+        color: #f2f3f5;
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #eb459e, #5865f2);
+        font-size: 17px;
+        font-weight: 800;
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+    .title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+        margin: 2px 0 0;
+        font-size: 11px;
+        color: #949ba4;
+    }
+
+    .subtitle #version {
+        color: #6d7178;
+    }
+
+    .options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        background: #2b2d31;
+        border: 1px solid #3a3d44;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option:hover {
+        background: #313338;
+        border-color: #4b4f58;
+    }
+
+    .option input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .option .text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .option .name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #f2f3f5;
+    }
+
+    .option .desc {
+        font-size: 11px;
+        line-height: 1.45;
+        color: #949ba4;
+    }
+
+    .switch {
+        position: relative;
+        width: 38px;
+        height: 22px;
+        border-radius: 999px;
+        background: #4e5058;
+        flex-shrink: 0;
+        transition: background 0.15s ease;
+    }
+
+    .switch::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        transition: transform 0.15s ease;
+    }
+
+    .option input:checked + .switch {
+        background: #5865f2;
+    }
+
+    .option input:checked + .switch::after {
+        transform: translateX(16px);
+    }
+
+    .option input:focus-visible + .switch {
+        outline: 2px solid #eb459e;
+        outline-offset: 2px;
+    }
+
+    .note {
+        margin: 14px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid #35373d;
+        font-size: 11px;
+        line-height: 1.55;
+        color: #80848e;
+    }
+
+    .note strong {
+        color: #b5bac1;
+        font-weight: 600;
+    }
+
+    .logs {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid #35373d;
+        font-size: 11px;
+        color: #b5bac1;
+    }
+
+    .logs summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #f2f3f5;
+        user-select: none;
+    }
+
+    .log-actions {
+        display: flex;
+        gap: 6px;
+        margin: 10px 0 8px;
+    }
+
+    .log-actions button {
+        padding: 5px 9px;
+        border-radius: 7px;
+        border: 1px solid #3a3d44;
+        background: #2b2d31;
+        color: #f2f3f5;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .log-actions button:hover {
+        background: #313338;
+        border-color: #4b4f58;
+    }
+
+    .log-actions button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    #logView {
+        max-height: 180px;
+        overflow: auto;
+        margin: 0;
+        padding: 8px;
+        border-radius: 8px;
+        background: #111214;
+        border: 1px solid #2b2d31;
+        color: #b5bac1;
+        font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+</style>
+</head>
+<body>
+    <header>
+        <div class="logo" aria-hidden="true">N</div>
+        <div>
+            <h1 class="title">Not Quite Nitro</h1>
+            <p class="subtitle">Nitro 表情增强 · 纯 DOM 本地运行 <span id="version"></span></p>
+        </div>
+    </header>
+
+    <div class="options">
+        <label class="option" for="bigemoji">
+            <span class="text">
+                <span class="name">BiggerEmoji</span>
+                <span class="desc">使用 48c 尺寸，表情更像贴纸一样大</span>
+            </span>
+            <input type="checkbox" id="bigemoji">
+            <span class="switch" aria-hidden="true"></span>
+        </label>
+
+        <label class="option" for="usepng">
+            <span class="text">
+                <span class="name">Use PNG instead of WEBP</span>
+                <span class="desc">画质更高，加载稍慢</span>
+            </span>
+            <input type="checkbox" id="usepng">
+            <span class="switch" aria-hidden="true"></span>
+        </label>
+
+        <label class="option" for="autogif">
+            <span class="text">
+                <span class="name">Auto GIF</span>
+                <span class="desc">复制 Nitro 动图表情时自动转为 GIF 链接并播放</span>
+            </span>
+            <input type="checkbox" id="autogif">
+            <span class="switch" aria-hidden="true"></span>
+        </label>
+
+        <label class="option" for="insertcomposer">
+            <span class="text">
+                <span class="name">Auto Insert</span>
+                <span class="desc">点击表情直接把链接插入聊天输入框（动图自动用 GIF 链接），而非复制后再手动粘贴；点击后菜单保持打开，方便连续多选</span>
+            </span>
+            <input type="checkbox" id="insertcomposer">
+            <span class="switch" aria-hidden="true"></span>
+        </label>
+
+        <label class="option" for="debuglog">
+            <span class="text">
+                <span class="name">Debug Log</span>
+                <span class="desc">在本地记录初始化、点击、插入/复制与报错，保留最近 80 条</span>
+            </span>
+            <input type="checkbox" id="debuglog">
+            <span class="switch" aria-hidden="true"></span>
+        </label>
+    </div>
+
+    <details class="logs" id="logsPanel">
+        <summary>调试日志 <span id="logCount"></span></summary>
+        <div class="log-actions">
+            <button type="button" id="refreshLogs">刷新</button>
+            <button type="button" id="copyLogs">复制日志</button>
+            <button type="button" id="clearLogs">清空</button>
+        </div>
+        <pre id="logView">加载中…</pre>
+    </details>
+
+    <p class="note">
+        设置会即时同步到 Discord。Auto Insert 开启时，点击自定义表情会把原本要复制的链接直接插入输入框；关闭时复制到剪贴板。扩展仅操作页面 DOM 与剪贴板，<strong>不调用 Discord API、不使用 token、不自动发送消息</strong>。修改扩展文件后，必须先在 <strong>chrome://extensions 点本扩展的“重新加载”</strong>，再刷新 Discord；只刷新 Discord 不会更新内容脚本。可在调试日志中查看 <strong>init version</strong> 确认当前运行版本。
+    </p>
+
+    <script src="popup.js"></script>
+</body>
+</html>
