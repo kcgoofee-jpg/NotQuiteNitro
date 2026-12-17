@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Not Quite Nitro",
   "description": "Copy Nitro-locked Discord emoji links, auto-convert animated emojis to GIF, and remove lock dimming and Nitro upsell prompts.",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "minimum_chrome_version": "120",
   "action": {
     "default_popup": "popup.html",

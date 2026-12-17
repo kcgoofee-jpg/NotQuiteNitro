@@ -29,19 +29,27 @@ This is an enhanced rewrite of [suhasdissa/NotQuiteNitro](https://github.com/suh
   - `BiggerEmoji` uses `size=48c` instead of `size=48`.
   - `UsePng` swaps `.webp` links to `.png`.
   - `Auto GIF` converts Nitro-locked animated emojis into GIF links (`...gif?size=48c&animated=true`) and plays them in the picker.
+  - `GIF Size` overrides the `size` used for GIF links (default follows `BiggerEmoji`).
   - Locked stickers copy a `size=128` link.
 - **Auto Insert**
-  - When enabled, clicking a custom emoji inserts the same CDN link directly into the Discord message composer instead of copying it, so you don't have to paste it manually.
+  - When enabled, clicking a custom emoji or sticker inserts its CDN link directly into the Discord message composer instead of copying it, so you don't have to paste it manually.
   - Each link is separated by a space so multiple selections don't merge into a broken URL.
-  - The emoji picker stays open after each click for quick multi-select.
+  - The picker stays open after each click for quick multi-select.
+  - `Suppress Embed` wraps inserted links as `<https://...>` to stop Discord from generating large preview embeds.
   - Unicode emojis are inserted as normal text.
+- **Modifier clicks in the picker**
+  - `Alt + Click` (custom emoji/sticker): temporarily invert Auto Insert ↔ Copy.
+  - `Shift + Click`: copy Discord markdown/shortcode (`<:name:id>`, `<a:name:id>`, or `:name:` for names with special characters).
+  - `Cmd/Ctrl + Click`: download the emoji/sticker file to your computer.
 - **Non-invasive**
   - Pure DOM + clipboard operations.
   - No Discord API calls, no token usage, no automatic message sending.
   - The message "add reaction" popover keeps Discord's native behaviour.
-- **Debug Log**
+- **Popup & Debug Log**
+  - Reset all settings to defaults with one button.
   - Local ring buffer (last 80 low-frequency events) stored in `chrome.storage.local`.
-  - View, copy, or clear logs from the popup to diagnose issues.
+  - Logs are colour-coded and filterable (insert/download, copy, error, other); view, copy, or clear them from the popup.
+  - Popup subtitle shows the running version.
 
 ## Settings (popup)
 
@@ -50,7 +58,9 @@ This is an enhanced rewrite of [suhasdissa/NotQuiteNitro](https://github.com/suh
 | `BiggerEmoji` | Off | Use `?size=48c` emoji links |
 | `Use PNG instead of WEBP` | Off | Prefer PNG over WEBP links |
 | `Auto GIF` | On | Convert Nitro-locked animated emojis to GIF links |
+| `GIF Size` | Auto | Override `size` for GIF links: follow BiggerEmoji / 32 / 48 / 64 / 128 |
 | `Auto Insert` | On | Insert the CDN link directly into the message composer; keep picker open |
+| `Suppress Embed` | Off | Wrap Auto Insert links in `<...>` to suppress Discord embeds |
 | `Debug Log` | On | Record local diagnostic events |
 
 Settings sync live to open Discord tabs via `chrome.storage.onChanged`.
@@ -61,13 +71,25 @@ After changing any extension file, click the **Reload** button on the extension 
 
 The popup subtitle and the `Debug Log` `init` entry show the currently running version.
 
+## Development & Tests
+
+```bash
+node --check script.js
+node --check popup.js
+node test/check.mjs
+```
+
+- `test/fixture.html` is a local Discord-DOM fixture with 21 assertions; open it in Chrome with file access (or serve it) to check copy/unlock/CSS behaviour.
+- A GitHub Actions workflow (`Check`) runs syntax checks and `test/check.mjs` on every push.
+
 ## Files
 
 - `manifest.json` — Manifest V3 configuration
-- `script.js` — content script (DOM styling, clipboard, auto-insert, logging)
-- `popup.html` / `popup.js` — settings and debug log UI
+- `script.js` — content script (DOM styling, clipboard, auto-insert, modifier actions, downloads, logging)
+- `popup.html` / `popup.js` — settings, shortcuts, reset and debug log UI
 - `images/16.png`, `32.png`, `48.png`, `128.png` — extension icon
 - `docs/screenshot.png` — popup UI screenshot
+- `test/` — fixture and static checks
 
 ## Credits
 

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>NQN test</title></head>
+<body>
+<div id="app" class="emojiPicker_vhuLMo">
+  <div class="categorySectionNitroLocked_6c9R7U">
+    <ul>
+      <li><button id="lockedAnim" data-type="emoji" data-id="1458374918428168222" data-name="dance" data-animated="true" class="emojiItem_6OcK5D">
+        <img id="lockedAnimImg" class="image_Uc0G8h" src="https://cdn.discordapp.com/emojis/1458374918428168222.webp?size=48" width="48" height="48">
+        <div class="emojiLockIconContainer_JBR6wp" id="lockIcon" style="width:48px;height:48px"></div>
+      </button></li>
+      <li><button id="lockedStatic" data-type="emoji" data-id="1565051706864177253" data-name="static" class="emojiItem_6OcK5D">
+        <img id="lockedStaticImg" class="image_Uc0G8h" src="https://cdn.discordapp.com/emojis/1565051706864177253.webp?size=48" width="48" height="48">
+      </button></li>
+    </ul>
+  </div>
+  <div class="upsellContainer_6c9R7U" id="upsell">Nitro upsell</div>
+  <div class="premiumUpsell_6c9R7U" id="premiumUpsell">Nitro upsell 2</div>
+  <button id="unlockedAnim" data-type="emoji" data-id="1458374918428168222" data-name="dance" data-animated="true" class="emojiItem_6OcK5D">
+    <img id="unlockedAnimImg" class="image_Uc0G8h" src="https://cdn.discordapp.com/emojis/1458374918428168222.webp?size=48">
+  </button>
+  <div data-type="sticker" data-id="123" data-name="st" data-format-type="1" id="sticker">
+    <div class="stickerNode_5z8c5P stickerLocked_5z8c5P" id="stickerNode">
+      <div><img id="stickerImg" class="pngImage_1399Om stickerAsset_1399Om" src="https://media.discordapp.net/stickers/123.png?size=160"></div>
+    </div>
+    <div class="lockIconContainer_5z8c5P" id="stickerLock"></div>
+  </div>
+</div>
+<script>
+const store = { BiggerEmoji: true, UsePng: false, AutoGif: true };
+const storageListeners = [];
+window.chrome = {
+  storage: {
+    local: {
+      get(defaults) {
+        const out = {};
+        for (const k of Object.keys(defaults)) out[k] = Object.prototype.hasOwnProperty.call(store, k) ? store[k] : defaults[k];
+        return Promise.resolve(out);
+      },
+      set(obj) {
+        const changes = {};
+        for (const k of Object.keys(obj)) {
+          changes[k] = { oldValue: store[k], newValue: obj[k] };
+          store[k] = obj[k];
+        }
+        storageListeners.forEach((fn) => fn(changes, 'local'));
+        return Promise.resolve();
+      }
+    },
+    onChanged: { addListener(fn) { storageListeners.push(fn); } }
+  }
+};
+const clipboard = [];
+Object.defineProperty(navigator, 'clipboard', {
+  configurable: true,
+  value: { writeText(text) { clipboard.push(text); return Promise.resolve(); } }
+});
+let appClicks = 0, buttonClicks = 0;
+document.getElementById('app').addEventListener('click', (e) => { appClicks++; });
+document.querySelectorAll('button[data-type="emoji"]').forEach((b) => b.addEventListener('click', () => { buttonClicks++; }));
+</script>
+<script src="../script.js"></script>
+<script>
+const results = [];
+function assert(name, cond, detail) { results.push({ name, pass: !!cond, detail: cond ? undefined : detail }); }
+function click(el) { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  await sleep(50);
+  // 1. locked animated
+  appClicks = 0; buttonClicks = 0;
+  click(document.getElementById('lockedAnimImg'));
+  let last = clipboard[clipboard.length - 1];
+  assert('locked animated copies GIF url', last === 'https://cdn.discordapp.com/emojis/1458374918428168222.gif?size=48c&animated=true', last);
+  assert('locked animated plays GIF', document.getElementById('lockedAnimImg').src === last, document.getElementById('lockedAnimImg').src);
+  assert('locked animated blocks Discord root handler', appClicks === 0 && buttonClicks === 0, { appClicks, buttonClicks });
+  const toastHost = document.getElementById('nqn-toast-host');
+  const toastText = toastHost && toastHost.shadowRoot ? toastHost.shadowRoot.querySelector('.toast').textContent : '';
+  assert('toast shown for GIF copy', toastText === '已复制 GIF 链接', toastText);
+
+  // 2. locked static
+  appClicks = 0; buttonClicks = 0;
+  click(document.getElementById('lockedStaticImg'));
+  last = clipboard[clipboard.length - 1];
+  assert('locked static copies webp 48c', last === 'https://cdn.discordapp.com/emojis/1565051706864177253.webp?size=48c', last);
+  assert('locked static blocks Discord handler', appClicks === 0 && buttonClicks === 0, { appClicks, buttonClicks });
+  assert('locked static keeps src', document.getElementById('lockedStaticImg').src.includes('.webp?size=48'));
+
+  // 3. unlocked animated -> normal copy + propagation
+  appClicks = 0; buttonClicks = 0;
+  click(document.getElementById('unlockedAnimImg'));
+  last = clipboard[clipboard.length - 1];
+  assert('unlocked copies normal url', last === 'https://cdn.discordapp.com/emojis/1458374918428168222.webp?size=48c', last);
+  assert('unlocked propagates click', appClicks === 1 && buttonClicks === 1, { appClicks, buttonClicks });
+  assert('unlocked does not swap img', document.getElementById('unlockedAnimImg').src.includes('.webp?size=48'));
+
+  // 4. locked sticker
+  appClicks = 0; buttonClicks = 0;
+  click(document.getElementById('stickerImg'));
+  last = clipboard[clipboard.length - 1];
+  assert('locked sticker copies 128 url', last === 'https://media.discordapp.net/stickers/123.png?size=128', last);
+  assert('locked sticker blocks handler', appClicks === 0, appClicks);
+
+  // 5. CSS effects
+  const cs = (id) => getComputedStyle(document.getElementById(id));
+  assert('lock icon hidden', cs('lockIcon').display === 'none', cs('lockIcon').display);
+  assert('sticker lock icon hidden', cs('stickerLock').display === 'none', cs('stickerLock').display);
+  assert('sticker undimmed', cs('stickerNode').filter === 'none' && cs('stickerNode').opacity === '1', [cs('stickerNode').filter, cs('stickerNode').opacity]);
+  assert('upsell hidden', cs('upsell').display === 'none' && cs('premiumUpsell').display === 'none');
+
+  // 6. settings changed live: BiggerEmoji off, UsePng on
+  await chrome.storage.local.set({ BiggerEmoji: false, UsePng: true });
+  appClicks = 0; buttonClicks = 0;
+  click(document.getElementById('lockedStaticImg'));
+  last = clipboard[clipboard.length - 1];
+  assert('live settings: png + size 48', last === 'https://cdn.discordapp.com/emojis/1565051706864177253.png?size=48', last);
+  click(document.getElementById('lockedAnimImg'));
+  last = clipboard[clipboard.length - 1];
+  assert('live settings: gif size 48 when BiggerEmoji off', last === 'https://cdn.discordapp.com/emojis/1458374918428168222.gif?size=48&animated=true', last);
+
+  // 7. AutoGif off -> fall back to static webp, still block upsell, keep original base
+  await chrome.storage.local.set({ AutoGif: false, BiggerEmoji: true, UsePng: false });
+  appClicks = 0; buttonClicks = 0;
+  click(document.getElementById('lockedAnimImg'));
+  last = clipboard[clipboard.length - 1];
+  assert('AutoGif off copies webp', last === 'https://cdn.discordapp.com/emojis/1458374918428168222.webp?size=48c', last);
+  assert('AutoGif off still blocks handler', appClicks === 0 && buttonClicks === 0, { appClicks, buttonClicks });
+
+  // 8. Unicode emoji untouched
+  const uni = document.createElement('button');
+  uni.setAttribute('data-type', 'emoji');
+  uni.setAttribute('data-name', 'grinning');
+  uni.innerHTML = '<div class="emoji_qie6YN">😀</div>';
+  document.getElementById('app').appendChild(uni);
+  appClicks = 0;
+  click(uni.firstChild);
+  assert('unicode emoji propagates', appClicks === 1, appClicks);
+
+  const pre = document.createElement('pre');
+  pre.id = 'results';
+  pre.textContent = JSON.stringify({ passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass), total: results.length });
+  document.body.appendChild(pre);
+})();
+</script>
+</body>
+</html>

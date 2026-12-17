@@ -83,7 +83,11 @@
         border-color: #4b4f58;
     }
 
-    .option input {
+    .option.select-option {
+        cursor: default;
+    }
+
+    .option input[type="checkbox"] {
         position: absolute;
         opacity: 0;
         width: 0;
@@ -107,6 +111,27 @@
         font-size: 11px;
         line-height: 1.45;
         color: #949ba4;
+    }
+
+    .option select,
+    .log-actions select {
+        border-radius: 8px;
+        border: 1px solid #3a3d44;
+        background: #1e1f22;
+        color: #f2f3f5;
+        font: inherit;
+        font-size: 12px;
+        padding: 5px 7px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .option select:focus-visible,
+    .log-actions select:focus-visible,
+    .log-actions button:focus-visible,
+    .mini-btn:focus-visible {
+        outline: 2px solid #eb459e;
+        outline-offset: 1px;
     }
 
     .switch {
@@ -145,6 +170,30 @@
         outline-offset: 2px;
     }
 
+    .reset-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .mini-btn,
+    .log-actions button {
+        padding: 5px 9px;
+        border-radius: 7px;
+        border: 1px solid #3a3d44;
+        background: #2b2d31;
+        color: #f2f3f5;
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    .mini-btn:hover,
+    .log-actions button:hover {
+        background: #313338;
+        border-color: #4b4f58;
+    }
+
     .note {
         margin: 14px 0 0;
         padding-top: 12px;
@@ -176,43 +225,37 @@
 
     .log-actions {
         display: flex;
+        align-items: center;
         gap: 6px;
         margin: 10px 0 8px;
     }
 
-    .log-actions button {
-        padding: 5px 9px;
-        border-radius: 7px;
-        border: 1px solid #3a3d44;
-        background: #2b2d31;
-        color: #f2f3f5;
-        font: inherit;
-        cursor: pointer;
+    .log-actions select {
+        font-size: 11px;
+        padding: 4px 5px;
     }
 
-    .log-actions button:hover {
-        background: #313338;
-        border-color: #4b4f58;
-    }
-
-    .log-actions button:disabled {
-        opacity: 0.5;
-        cursor: default;
-    }
-
-    #logView {
+    .log-view {
         max-height: 180px;
         overflow: auto;
-        margin: 0;
         padding: 8px;
         border-radius: 8px;
         background: #111214;
         border: 1px solid #2b2d31;
         color: #b5bac1;
         font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        white-space: pre-wrap;
         word-break: break-all;
     }
+
+    .log-line {
+        margin: 0;
+        white-space: pre-wrap;
+    }
+
+    .log-line.insert { color: #86efac; }
+    .log-line.copy { color: #93c5fd; }
+    .log-line.error { color: #fca5a5; }
+    .log-line.settings { color: #fcd34d; }
 </style>
 </head>
 <body>
@@ -252,12 +295,35 @@
             <span class="switch" aria-hidden="true"></span>
         </label>
 
+        <label class="option select-option" for="gifsize">
+            <span class="text">
+                <span class="name">GIF Size</span>
+                <span class="desc">GIF 链接使用的 size 参数</span>
+            </span>
+            <select id="gifsize">
+                <option value="auto">跟随 BiggerEmoji</option>
+                <option value="32">32</option>
+                <option value="48">48</option>
+                <option value="64">64</option>
+                <option value="128">128</option>
+            </select>
+        </label>
+
         <label class="option" for="insertcomposer">
             <span class="text">
                 <span class="name">Auto Insert</span>
                 <span class="desc">点击表情直接把链接插入聊天输入框（动图自动用 GIF 链接），而非复制后再手动粘贴；点击后菜单保持打开，方便连续多选</span>
             </span>
             <input type="checkbox" id="insertcomposer">
+            <span class="switch" aria-hidden="true"></span>
+        </label>
+
+        <label class="option" for="suppressembed">
+            <span class="text">
+                <span class="name">Suppress Embed</span>
+                <span class="desc">Auto Insert 时用 &lt;链接&gt; 包裹，避免 Discord 生成大图预览</span>
+            </span>
+            <input type="checkbox" id="suppressembed">
             <span class="switch" aria-hidden="true"></span>
         </label>
 
@@ -271,18 +337,29 @@
         </label>
     </div>
 
+    <div class="reset-row">
+        <button type="button" class="mini-btn" id="resetDefaults">恢复默认设置</button>
+    </div>
+
     <details class="logs" id="logsPanel">
         <summary>调试日志 <span id="logCount"></span></summary>
         <div class="log-actions">
+            <select id="logFilter" aria-label="筛选日志">
+                <option value="all">全部</option>
+                <option value="insert">插入/下载</option>
+                <option value="copy">复制</option>
+                <option value="error">错误</option>
+                <option value="other">其他</option>
+            </select>
             <button type="button" id="refreshLogs">刷新</button>
             <button type="button" id="copyLogs">复制日志</button>
             <button type="button" id="clearLogs">清空</button>
         </div>
-        <pre id="logView">加载中…</pre>
+        <div id="logView" class="log-view">加载中…</div>
     </details>
 
     <p class="note">
-        设置会即时同步到 Discord。Auto Insert 开启时，点击自定义表情会把原本要复制的链接直接插入输入框；关闭时复制到剪贴板。扩展仅操作页面 DOM 与剪贴板，<strong>不调用 Discord API、不使用 token、不自动发送消息</strong>。修改扩展文件后，必须先在 <strong>chrome://extensions 点本扩展的“重新加载”</strong>，再刷新 Discord；只刷新 Discord 不会更新内容脚本。可在调试日志中查看 <strong>init version</strong> 确认当前运行版本。
+        设置会即时同步到 Discord。Auto Insert 开启时，点击自定义表情会把原本要复制的链接直接插入输入框；关闭时复制到剪贴板。按住 <strong>Alt</strong> 点击可临时反向（插入↔复制），<strong>Shift</strong> 点击复制 Discord Markdown，<strong>⌘/Ctrl</strong> 点击下载表情文件。扩展仅操作页面 DOM 与剪贴板，<strong>不调用 Discord API、不使用 token、不自动发送消息</strong>。修改扩展文件后，必须先在 <strong>chrome://extensions 点本扩展的“重新加载”</strong>，再刷新 Discord。可在调试日志中查看 <strong>init version</strong> 确认当前运行版本。
     </p>
 
     <script src="popup.js"></script>

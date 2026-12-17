@@ -12,9 +12,12 @@
     UsePng: false,
     AutoGif: true,
     InsertToComposer: true,
+    SuppressEmbed: false,
+    GifSize: 'auto',
     DebugLog: true,
   });
 
+  const GIF_SIZES = new Set(['auto', '32', '48', '64', '128']);
   const settings = { ...DEFAULTS };
 
   /* ============================ Local logging =========================== */
@@ -78,7 +81,9 @@
   }
 
   function applySetting(key, value) {
-    if (key === 'AutoGif' || key === 'InsertToComposer' || key === 'DebugLog') {
+    if (key === 'GifSize') {
+      settings.GifSize = GIF_SIZES.has(value) ? value : 'auto';
+    } else if (key === 'AutoGif' || key === 'InsertToComposer' || key === 'DebugLog') {
       settings[key] = value !== false;
     } else if (key in settings) {
       settings[key] = value === true;
@@ -199,18 +204,19 @@
   }
 
   // Must be called synchronously from within the click handler so Chrome
-  // still treats it as a user gesture.
+  // still treats it as a user gesture. Returns a Promise<boolean> for
+  // failure feedback/logging while still invoking writeText synchronously.
   function copyToClipboard(text) {
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         const result = navigator.clipboard.writeText(text);
-        if (result && typeof result.catch === 'function') {
-          result.catch(() => legacyCopy(text));
+        if (result && typeof result.then === 'function') {
+          return result.then(() => true).catch(() => legacyCopy(text));
         }
-        return true;
+        return Promise.resolve(true);
       }
     } catch (_) {}
-    return legacyCopy(text);
+    return Promise.resolve(legacyCopy(text));
   }
 
   /* ================================ Toast =============================== */
@@ -229,7 +235,7 @@
         'position: fixed',
         'left: 0',
         'right: 0',
-        'bottom: 28px',
+        'bottom: 96px',
         'display: flex',
         'justify-content: center',
         'align-items: center',
@@ -262,6 +268,10 @@
         .toast.gif {
           border-color: rgba(235, 69, 158, 0.65);
         }
+        .toast.error {
+          border-color: rgba(248, 113, 113, 0.85);
+          color: #fecaca;
+        }
       `;
       box = document.createElement('div');
       box.className = 'toast';
@@ -271,14 +281,15 @@
       (document.body || document.documentElement).appendChild(host);
     }
 
-    return function toast(message, isGif) {
+    return function toast(message, variant) {
       try {
         ensure();
+        const tone = variant === 'error' ? 'error' : (variant === 'gif' || variant === true ? 'gif' : '');
         box.textContent = message;
-        box.className = isGif ? 'toast gif show' : 'toast show';
+        box.className = tone ? `toast ${tone} show` : 'toast show';
         clearTimeout(timer);
         timer = setTimeout(() => {
-          if (box) box.className = isGif ? 'toast gif' : 'toast';
+          if (box) box.className = tone ? `toast ${tone}` : 'toast';
         }, 1500);
       } catch (_) {}
     };
@@ -300,9 +311,13 @@
     return settings.BiggerEmoji ? '48c' : '48';
   }
 
+  function getGifSize() {
+    return settings.GifSize === 'auto' ? getSize() : settings.GifSize;
+  }
+
   function buildGifUrl(base) {
     const gifBase = base.replace(/\.[a-z0-9]+$/i, '.gif');
-    return `${gifBase}?size=${getSize()}&animated=true`;
+    return `${gifBase}?size=${getGifSize()}&animated=true`;
   }
 
   function buildStaticEmojiUrl(base) {
@@ -335,6 +350,8 @@
 
   function isLockedSticker(el) {
     if (el.closest('[class*="NitroLocked"]')) return true;
+    if (typeof el.matches === 'function' && el.matches('[class*="stickerLocked"]')) return true;
+    if (el.closest('[class*="stickerLocked"]')) return true;
     if (el.querySelector('[class*="stickerLocked"], [class*="lockIconContainer"]')) return true;
     return false;
   }
@@ -421,6 +438,62 @@
     }
   }
 
+  function buildEmojiMarkdown(button) {
+    const id = button.getAttribute('data-id');
+    if (!id || !/^\d+$/.test(id)) return '';
+    const name = button.getAttribute('data-name') || '';
+    if (!name) return '';
+    const img = button.querySelector('img');
+    const animated = button.getAttribute('data-animated') === 'true'
+      || (!!img && isAnimatedEmoji(button, img));
+    // Discord markdown only parses \w names; use shortcode for names with
+    // other characters such as "~".
+    if (/^[A-Za-z0-9_]+$/.test(name)) {
+      return `${animated ? '<a:' : '<:'}${name}:${id}>`;
+    }
+    return `:${name}:`;
+  }
+
+  function buildDownloadFilename(name, id, url) {
+    const clean = (url || '').split(/[?#]/)[0];
+    const match = clean.match(/\.([a-z0-9]+)$/i);
+    const ext = match && match[1] ? match[1].toLowerCase() : 'png';
+    const safe = String(name || 'emoji').replace(/[^\w.-]+/g, '_').slice(0, 60) || 'emoji';
+    return `${safe}_${id || 'file'}.${ext}`;
+  }
+
+  function startDownload(url, filename) {
+    if (!url) return;
+    showToast('正在下载…', null);
+    fetch(url).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.blob();
+    }).then((blob) => {
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = filename;
+      a.style.display = 'none';
+      (document.body || document.documentElement).appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+      showToast('已开始下载', 'gif');
+    }).catch((err) => {
+      logEvent('error', { where: 'download', message: String((err && err.message) || err), url });
+      showToast('下载失败', 'error');
+    });
+  }
+
+  function watchCopyResult(promise, meta) {
+    if (!promise || typeof promise.then !== 'function') return;
+    const fail = () => {
+      logEvent('error', { where: 'copy', ...meta });
+      showToast('复制失败，请重试', 'error');
+    };
+    promise.then((ok) => { if (!ok) fail(); }).catch(fail);
+  }
+
   /* ============================== Handlers ============================== */
 
   function playGif(img, url) {
@@ -441,41 +514,82 @@
     const isCustom = !!(id && /^\d+$/.test(id));
     const img = button.querySelector('img');
     const inComposerPicker = isComposerPickerButton(button);
+    const alt = event.altKey;
+    const shift = event.shiftKey;
+    const mod = event.metaKey || event.ctrlKey;
 
     if (inComposerPicker) {
-      // In copy mode Unicode emojis have no link to copy; let Discord insert
-      // them natively (and close the picker) like before.
-      if (!isCustom && !settings.InsertToComposer) return;
-
-      // Stop Discord's React handler so the picker does not close after each
-      // click; this lets the user insert/copy several emojis in a row.
-      event.preventDefault();
-      event.stopPropagation();
-
       const locked = isCustom && img ? isLockedEmoji(button, img) : false;
       const animated = isCustom && img ? isAnimatedEmoji(button, img) : false;
       const useGif = !!(locked && animated && settings.AutoGif);
       const base = isCustom && img ? getEmojiBase(img, id) : '';
       const url = isCustom && img ? (useGif ? buildGifUrl(base) : buildStaticEmojiUrl(base)) : '';
+      const name = button.getAttribute('data-name') || '';
       const meta = {
         picker: 'composer',
-        name: button.getAttribute('data-name') || '',
+        name,
         id: isCustom ? id : null,
         locked,
         animated,
         useGif,
       };
 
+      // Shift+click: copy Discord markdown/shortcode for pasting into a chat.
+      if (shift && isCustom) {
+        event.preventDefault();
+        event.stopPropagation();
+        const markdown = buildEmojiMarkdown(button);
+        if (!markdown) return;
+        logEvent('emoji', { ...meta, action: 'copy-markdown', markdown });
+        watchCopyResult(copyToClipboard(markdown), { picker: 'composer', name, id, action: 'copy-markdown' });
+        showToast('已复制 Markdown', false);
+        return;
+      }
+
+      // Cmd/Ctrl+click: download the image/GIF file.
+      if (mod && isCustom && img && url) {
+        event.preventDefault();
+        event.stopPropagation();
+        const filename = buildDownloadFilename(name, id, url);
+        logEvent('emoji', { ...meta, action: 'download', url, filename });
+        startDownload(url, filename);
+        return;
+      }
+
+      // Alt+click inverts Auto Insert / Copy for custom emojis.
+      const wantInsert = isCustom
+        ? (alt ? !settings.InsertToComposer : settings.InsertToComposer)
+        : settings.InsertToComposer;
+
+      // Copy mode: Unicode emojis have no link to copy; let Discord insert
+      // them natively (and close the picker) like before.
+      if (!isCustom && !wantInsert) return;
+
+      // Stop Discord's React handler so the picker does not close after each
+      // click; this lets the user insert/copy several emojis in a row.
+      event.preventDefault();
+      event.stopPropagation();
+
       // Auto Insert: put the SAME link that would have been copied into the
       // composer as text (a Nitro-locked emoji node cannot be sent by a
       // non-Nitro account — Discord rejects it). Unicode emojis have no link,
       // so they are inserted as their actual character instead.
       let insertFailed = false;
-      if (settings.InsertToComposer) {
-        // Trailing space after a URL keeps repeated picks as separate links.
-        const payload = isCustom ? (url ? `${url} ` : '') : getUnicodeCharacter(button);
+      if (wantInsert) {
+        let payload = '';
+        if (isCustom) {
+          if (url) payload = settings.SuppressEmbed ? `<${url}> ` : `${url} `;
+        } else {
+          payload = getUnicodeCharacter(button);
+        }
         if (payload && insertIntoComposer(payload, isCustom)) {
-          logEvent('emoji', { ...meta, action: isCustom ? 'insert-url' : 'insert', url: url || undefined });
+          logEvent('emoji', {
+            ...meta,
+            action: isCustom ? 'insert-url' : 'insert',
+            url: url || undefined,
+            alt: alt && isCustom ? true : undefined,
+            suppressEmbed: isCustom && settings.SuppressEmbed ? true : undefined,
+          });
           showToast(isCustom ? '已添加链接到输入框' : '已添加到输入框', useGif);
           return;
         }
@@ -483,9 +597,10 @@
       }
 
       if (isCustom && img) {
-        copyToClipboard(url);
+        const action = insertFailed ? 'copy-fallback' : 'copy';
+        logEvent('emoji', { ...meta, action, url, alt: alt && !wantInsert ? true : undefined });
+        watchCopyResult(copyToClipboard(url), { picker: 'composer', name, id, action });
         if (useGif) playGif(img, url);
-        logEvent('emoji', { ...meta, action: insertFailed ? 'copy-fallback' : 'copy', url });
         showToast(useGif ? '已复制 GIF 链接' : '已复制表情链接', useGif);
       } else {
         logEvent('emoji', { ...meta, action: insertFailed ? 'insert-failed' : 'skip' });
@@ -509,19 +624,12 @@
 
     const base = getEmojiBase(img, id);
     const url = useGif ? buildGifUrl(base) : buildStaticEmojiUrl(base);
+    const name = button.getAttribute('data-name') || '';
+    const action = locked ? 'copy' : 'copy-pass';
 
-    copyToClipboard(url);
+    logEvent('emoji', { picker: 'reaction', name, id, locked, animated, useGif, action, url });
+    watchCopyResult(copyToClipboard(url), { picker: 'reaction', name, id, action });
     if (useGif) playGif(img, url);
-    logEvent('emoji', {
-      picker: 'reaction',
-      name: button.getAttribute('data-name') || '',
-      id,
-      locked,
-      animated,
-      useGif,
-      action: locked ? 'copy' : 'copy-pass',
-      url,
-    });
 
     if (locked) showToast(useGif ? '已复制 GIF 链接' : '已复制表情链接', useGif);
   }
@@ -531,23 +639,88 @@
     if (!id) return;
 
     const locked = isLockedSticker(stickerEl);
+    const img = typeof stickerEl.matches === 'function' && stickerEl.matches('img[class*="stickerAsset"], img[src*="/stickers/"]')
+      ? stickerEl
+      : stickerEl.querySelector('img[class*="stickerAsset"], img[src*="/stickers/"]');
+    const raw = img ? (img.getAttribute('src') || img.currentSrc || '') : '';
+    const base = raw.split(/[?#]/)[0];
+    const valid = /\/stickers\/\d+\.[a-z0-9]+$/i.test(base);
+    const url = valid ? buildStickerUrl(base) : '';
+    const name = stickerEl.getAttribute('data-name') || 'sticker';
+    const inComposerPicker = isComposerPickerButton(stickerEl);
+    const alt = event.altKey;
+    const shift = event.shiftKey;
+    const mod = event.metaKey || event.ctrlKey;
 
-    // Same as locked emojis: keep the upsell from opening.
+    if (inComposerPicker && url) {
+      if (shift) {
+        event.preventDefault();
+        event.stopPropagation();
+        logEvent('sticker', { picker: 'composer', name, id, locked, action: 'copy', url });
+        watchCopyResult(copyToClipboard(url), { picker: 'composer', name, id, action: 'copy' });
+        showToast('已复制贴纸链接', false);
+        return;
+      }
+      if (mod) {
+        event.preventDefault();
+        event.stopPropagation();
+        const filename = buildDownloadFilename(name, id, url);
+        logEvent('sticker', { picker: 'composer', name, id, locked, action: 'download', url, filename });
+        startDownload(url, filename);
+        return;
+      }
+
+      const wantInsert = alt ? !settings.InsertToComposer : settings.InsertToComposer;
+      if (wantInsert) {
+        event.preventDefault();
+        event.stopPropagation();
+        const payload = settings.SuppressEmbed ? `<${url}> ` : `${url} `;
+        if (insertIntoComposer(payload, true)) {
+          logEvent('sticker', {
+            picker: 'composer',
+            name,
+            id,
+            locked,
+            action: 'insert-url',
+            url,
+            alt: alt ? true : undefined,
+            suppressEmbed: settings.SuppressEmbed ? true : undefined,
+          });
+          showToast('已添加链接到输入框', false);
+          return;
+        }
+        logEvent('sticker', { picker: 'composer', name, id, locked, action: 'copy-fallback', url });
+        watchCopyResult(copyToClipboard(url), { picker: 'composer', name, id, action: 'copy-fallback' });
+        showToast('已复制贴纸链接', false);
+        return;
+      }
+
+      if (locked) {
+        event.preventDefault();
+        event.stopPropagation();
+        logEvent('sticker', { picker: 'composer', name, id, locked, action: 'copy', url });
+        watchCopyResult(copyToClipboard(url), { picker: 'composer', name, id, action: 'copy' });
+        showToast('已复制贴纸链接', false);
+        return;
+      }
+
+      // Unlocked sticker in copy mode: copy and let Discord insert natively.
+      const action = 'copy-pass';
+      logEvent('sticker', { picker: 'composer', name, id, locked, action, url });
+      watchCopyResult(copyToClipboard(url), { picker: 'composer', name, id, action });
+      return;
+    }
+
+    // Locked stickers outside the composer picker: keep the upsell from opening.
     if (locked) {
       event.preventDefault();
       event.stopPropagation();
     }
+    if (!url) return;
 
-    const img = stickerEl.querySelector('img[class*="stickerAsset"], img[src*="/stickers/"]');
-    if (!img) return;
-
-    const raw = img.getAttribute('src') || img.currentSrc || '';
-    const base = raw.split(/[?#]/)[0];
-    if (!/\/stickers\/\d+\.[a-z0-9]+$/i.test(base)) return;
-
-    const url = buildStickerUrl(base);
-    copyToClipboard(url);
-    logEvent('sticker', { id, locked, url });
+    const action = locked ? 'copy' : 'copy-pass';
+    logEvent('sticker', { name, id, locked, action, url });
+    watchCopyResult(copyToClipboard(url), { name, id, action });
     if (locked) showToast('已复制贴纸链接', false);
   }
 

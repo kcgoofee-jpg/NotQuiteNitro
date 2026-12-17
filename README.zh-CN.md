@@ -29,19 +29,27 @@
   - `BiggerEmoji`：使用 `size=48c` 而不是 `size=48`
   - `UsePng`：将 `.webp` 链接替换为 `.png`
   - `Auto GIF`：Nitro 限定的动图表情会自动转换为 GIF 链接（`...gif?size=48c&animated=true`），并在选择器中以 GIF 播放
+  - `GIF Size`：单独指定 GIF 链接的 `size` 参数（默认跟随 `BiggerEmoji`）
   - 锁定贴纸复制 `size=128` 链接
 - **Auto Insert（自动插入）**
-  - 开启后，点击自定义表情会把同一 CDN 链接直接插入 Discord 消息输入框，不再需要复制后手动粘贴
+  - 开启后，点击自定义表情或贴纸会把 CDN 链接直接插入 Discord 消息输入框，不再需要复制后手动粘贴
   - 链接之间自动加空格，连续多选不会把多个链接粘成一个坏链接
   - 点击后表情选择器保持打开，方便连续多选
+  - `Suppress Embed`：插入链接时用 `<https://...>` 包裹，避免 Discord 生成大图预览
   - Unicode 表情按普通字符插入
+- **选择器中的修饰键操作**
+  - `Alt + 点击`（自定义表情/贴纸）：临时反向切换 Auto Insert ↔ 复制
+  - `Shift + 点击`：复制 Discord Markdown/短代码（`<:name:id>`、`<a:name:id>`，特殊名字用 `:name:`）
+  - `⌘/Ctrl + 点击`：直接下载表情/贴纸文件到本地
 - **安全、非侵入**
   - 纯 DOM 与剪贴板操作
   - 不调用 Discord API、不使用 token、不自动发送消息
   - 消息上的“添加反应”弹窗保持 Discord 原生行为
-- **调试日志（Debug Log）**
+- **Popup 与调试日志**
+  - 一键恢复默认设置
   - 在本地 `chrome.storage.local` 中保留最近 80 条低频事件
-  - 可在 Popup 中查看、复制、清空日志，便于排查问题
+  - 日志按类型着色并支持筛选（插入/下载、复制、错误、其他），可查看、复制、清空
+  - Popup 标题下方显示当前运行版本
 
 ## 设置说明（Popup）
 
@@ -50,7 +58,9 @@
 | `BiggerEmoji` | 关闭 | 使用 `?size=48c` 链接 |
 | `Use PNG instead of WEBP` | 关闭 | 优先使用 PNG 链接 |
 | `Auto GIF` | 开启 | 将 Nitro 限定动图转为 GIF 链接 |
+| `GIF Size` | 自动 | 覆盖 GIF 链接的 `size`：跟随 BiggerEmoji / 32 / 48 / 64 / 128 |
 | `Auto Insert` | 开启 | 直接把 CDN 链接插入消息输入框并保持菜单打开 |
+| `Suppress Embed` | 关闭 | 插入链接时用尖括号包裹，抑制 Discord 大图预览 |
 | `Debug Log` | 开启 | 记录本地诊断日志 |
 
 设置通过 `chrome.storage.onChanged` 实时同步到已打开的 Discord 页面。
@@ -61,13 +71,25 @@
 
 Popup 标题下方以及 `Debug Log` 的 `init` 日志会显示当前运行的版本号。
 
+## 开发与测试
+
+```bash
+node --check script.js
+node --check popup.js
+node test/check.mjs
+```
+
+- `test/fixture.html` 是本地 Discord DOM fixture，包含 21 项断言；在允许文件访问的 Chrome 中打开即可验证复制/解锁/CSS 行为。
+- GitHub Actions 工作流（`Check`）会在每次 push 时运行语法检查与 `test/check.mjs`。
+
 ## 文件结构
 
 - `manifest.json` — Manifest V3 配置
-- `script.js` — 内容脚本（DOM 样式、剪贴板、自动插入、日志）
-- `popup.html` / `popup.js` — 设置与调试日志界面
+- `script.js` — 内容脚本（DOM 样式、剪贴板、自动插入、修饰键操作、下载、日志）
+- `popup.html` / `popup.js` — 设置、快捷键说明、恢复默认与调试日志界面
 - `images/16.png`、`32.png`、`48.png`、`128.png` — 扩展图标
 - `docs/screenshot.png` — Popup 界面截图
+- `test/` — fixture 与静态检查
 
 ## 致谢
 
