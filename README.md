@@ -4,10 +4,11 @@ English | [简体中文](README.zh-CN.md)
 
 ## Install (unpacked)
 
-1. Open `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Click **Load unpacked** and select this folder (the one containing `manifest.json`).
-4. Refresh Discord.
+1. Download the latest release zip from [Releases](https://github.com/kcgoofee-jpg/NotQuiteNitro/releases/latest) and unzip it (or clone/download this repository).
+2. Open `chrome://extensions`.
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select the unzipped folder (the one containing `manifest.json`).
+5. Refresh Discord.
 
 <p align="center">
   <img src="docs/screenshot.png" width="320" alt="Not Quite Nitro popup UI">

@@ -4,10 +4,11 @@
 
 ## 安装（未打包扩展）
 
-1. 打开 `chrome://extensions`
-2. 开启右上角 **开发者模式**
-3. 点击 **加载已解压的扩展程序**，选择本仓库目录（包含 `manifest.json` 的文件夹）
-4. 刷新 Discord 页面
+1. 前往 [Releases](https://github.com/kcgoofee-jpg/NotQuiteNitro/releases/latest) 下载最新版本的 zip 并解压（或直接下载本仓库源码）
+2. 打开 `chrome://extensions`
+3. 开启右上角 **开发者模式**
+4. 点击 **加载已解压的扩展程序**，选择解压后的文件夹（包含 `manifest.json` 的那个目录）
+5. 刷新 Discord 页面
 
 <p align="center">
   <img src="docs/screenshot.png" width="320" alt="Not Quite Nitro Popup 界面截图">
